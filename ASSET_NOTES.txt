@@ -1,0 +1,27 @@
+Abyssal Bloom prototype asset notes
+
+Audio copied from the user supplied Veyr Arena project:
+- assets/audio/abyssal_run.mp3 from assets/sfx/music_run.mp3
+- assets/audio/drifting_ruins.mp3 from assets/sfx/music_menu.mp3
+- assets/audio/predator_pulse.mp3 from assets/sfx/music_boss.mp3
+- assets/audio/cache_upgrade.mp3 from assets/sfx/cache_upgrade.mp3
+- assets/audio/bonus_chime.mp3 from assets/sfx/bonus_chime.mp3
+- assets/audio/ui_click.mp3 from assets/sfx/ui_button_click.mp3
+
+The Veyr Arena credits identify the run music source as xtremefreddy-game-music-loop-7-145285.mp3 and the cache sound source as cartoon-music-game-sfx-cartoon-game-upgrade-494470.mp3. Recheck public distribution rights before a commercial release.
+
+UI icons copied from the user supplied Craftpix RPG and MMO UI X pack:
+- mutation_speed.png
+- mutation_magnet.png
+- mutation_dense.png
+- mutation_split.png
+- mutation_efficiency.png
+- mutation_shield.png
+- mutation_scavenge.png
+- mutation_jaw.png
+
+Settings icon copied from the user supplied Craftpix Bullet Game UI pack:
+- settings.png
+
+Craftpix license reference supplied with both packs:
+https://craftpix.net/file-licenses/

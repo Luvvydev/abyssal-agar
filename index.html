@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Abyssal Bloom</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="game" aria-label="Abyssal Bloom game canvas"></canvas>
+  <div id="modal-dimmer" class="modal-dimmer" aria-hidden="true"></div>
+
+  <section id="start-screen" class="panel screen visible">
+    <div class="logo-mark" aria-hidden="true"></div>
+    <p class="eyebrow">Single player evolution arena</p>
+    <h1>Abyssal Bloom</h1>
+    <p class="intro">Consume drifting nutrients and smaller organisms. Avoid larger hunters. Mutate as you grow.</p>
+    <label class="field">
+      <span>Organism name</span>
+      <input id="player-name" maxlength="18" value="Rin" autocomplete="off" />
+    </label>
+    <label class="field">
+      <span>AI difficulty</span>
+      <select id="difficulty">
+        <option value="calm">Calm</option>
+        <option value="normal" selected>Normal</option>
+        <option value="hostile">Hostile</option>
+      </select>
+    </label>
+
+    <div class="profile-strip" aria-live="polite">
+      <div><span>Abyssal pearls</span><strong id="profile-pearls">0</strong></div>
+      <div><span>Best score</span><strong id="profile-best-score">0</strong></div>
+      <div><span>Apex wins</span><strong id="profile-wins">0</strong></div>
+    </div>
+
+    <div class="run-setup">
+      <label class="field compact-field">
+        <span>Biome</span>
+        <select id="biome-select"></select>
+        <small id="biome-description"></small>
+      </label>
+      <label class="field compact-field">
+        <span>Run modifier</span>
+        <select id="modifier-select"></select>
+        <small id="modifier-description"></small>
+      </label>
+      <label class="field compact-field">
+        <span>Challenge contract</span>
+        <select id="contract-select"></select>
+        <small id="contract-description"></small>
+      </label>
+    </div>
+    <div id="run-reward-preview" class="run-reward-preview">Score reward 1.00×</div>
+    <button id="start-button" class="primary">Enter the bloom</button>
+    <button id="start-settings-button" class="secondary">Settings and controls</button>
+    <div class="controls">
+      <span>Mouse: move</span>
+      <span>Space: split</span>
+      <span>Shift: abyssal surge</span>
+      <span>W: eject mass</span>
+      <span>Esc: pause</span>
+      <span>M: music</span>
+      <span>R: restart</span>
+    </div>
+  </section>
+
+  <section id="mutation-screen" class="panel modal mutation-modal" aria-live="polite">
+    <div id="mutation-confetti" class="confetti-layer" aria-hidden="true"></div>
+    <div class="treasure-stage" aria-hidden="true">
+      <div class="treasure-rays"></div>
+      <div id="treasure-sparkles" class="treasure-sparkles"></div>
+      <div class="treasure-title">Evolution Cache</div>
+      <div class="treasure-chest">
+        <div class="chest-lid"><i></i></div>
+        <div class="chest-glow"></div>
+        <div class="chest-body"><i></i><b></b></div>
+      </div>
+    </div>
+    <div class="mutation-choice-content">
+      <p class="eyebrow">Major evolution available</p>
+      <h2>Choose one major evolution</h2>
+      <p class="mutation-lead">Every choice changes the run.</p>
+      <div id="mutation-options" class="mutation-grid"></div>
+    </div>
+  </section>
+
+  <section id="pause-screen" class="panel modal pause-panel" aria-live="polite">
+    <p class="eyebrow">Run suspended</p>
+    <h2>Paused</h2>
+    <p class="pause-copy">The bloom is frozen.</p>
+    <div class="menu-stack">
+      <button id="resume-button" class="primary">Resume</button>
+      <button id="pause-settings-button" class="secondary">Settings and controls</button>
+      <button id="pause-restart-button" class="secondary danger">Restart run</button>
+      <button id="quit-button" class="secondary">Return to title</button>
+    </div>
+  </section>
+
+  <section id="settings-screen" class="panel modal settings-panel" aria-live="polite">
+    <div class="settings-heading">
+      <div>
+        <p class="eyebrow">Audio and gameplay</p>
+        <h2>Settings</h2>
+      </div>
+      <button id="settings-close-button" class="icon-button" aria-label="Close settings">×</button>
+    </div>
+
+    <div class="settings-list">
+      <div class="setting-row">
+        <div><strong>Music</strong><span>Looping arena track</span></div>
+        <button id="music-toggle" class="toggle-button" type="button">On</button>
+      </div>
+      <label class="setting-row music-choice-row">
+        <div><strong>Music style</strong><span id="music-track-description">Slower atmospheric arena music</span></div>
+        <select id="music-track">
+          <option value="drifting-ruins">Drifting Ruins</option>
+          <option value="predator-pulse">Predator Pulse</option>
+          <option value="legacy-run">Legacy Run</option>
+          <option value="custom">Choose local audio file...</option>
+        </select>
+        <input id="custom-music-file" class="visually-hidden" type="file" accept="audio/*" />
+      </label>
+      <label class="setting-row slider-row">
+        <div><strong>Music volume</strong><span id="music-volume-value">45%</span></div>
+        <input id="music-volume" type="range" min="0" max="100" step="5" value="45" />
+      </label>
+      <div class="setting-row">
+        <div><strong>Sound effects</strong><span>Upgrades, eating, splitting, and UI</span></div>
+        <button id="sfx-toggle" class="toggle-button" type="button">On</button>
+      </div>
+      <label class="setting-row slider-row">
+        <div><strong>Effects volume</strong><span id="sfx-volume-value">65%</span></div>
+        <input id="sfx-volume" type="range" min="0" max="100" step="5" value="65" />
+      </label>
+      <div class="setting-row">
+        <div><strong>Mute when unfocused</strong><span>Silence audio while another window is active</span></div>
+        <button id="unfocused-toggle" class="toggle-button" type="button">On</button>
+      </div>
+
+      <div class="settings-section-title">Visual customization</div>
+      <label class="setting-row select-row">
+        <div><strong>Interface theme</strong><span>Changes menus, HUD, and accent colors</span></div>
+        <select id="ui-theme-select"></select>
+      </label>
+      <label class="setting-row select-row">
+        <div><strong>Background treatment</strong><span>Changes the arena atmosphere without changing gameplay</span></div>
+        <select id="background-style-select">
+          <option value="biome">Biome colors</option>
+          <option value="midnight">Midnight depth</option>
+          <option value="aurora">Aurora bloom</option>
+        </select>
+      </label>
+      <label class="setting-row select-row">
+        <div><strong>Nutrient style</strong><span>Choose how food particles are rendered</span></div>
+        <select id="nutrient-style-select"></select>
+      </label>
+      <label class="setting-row select-row">
+        <div><strong>Rupture style</strong><span>Choose the appearance of splitting hazards</span></div>
+        <select id="hazard-style-select"></select>
+      </label>
+      <div class="setting-row">
+        <div><strong>Ambient details</strong><span>Grid, bubbles, and background particles</span></div>
+        <button id="ambient-toggle" class="toggle-button" type="button">On</button>
+      </div>
+      <div class="setting-row">
+        <div><strong>Compact HUD</strong><span>Use smaller gameplay panels</span></div>
+        <button id="compact-hud-toggle" class="toggle-button" type="button">Off</button>
+      </div>
+    </div>
+
+    <section class="unlock-section" aria-labelledby="unlock-heading">
+      <div class="unlock-heading-row">
+        <div>
+          <p class="eyebrow">Persistent collection</p>
+          <h3 id="unlock-heading">Unlocks</h3>
+        </div>
+        <strong id="unlock-pearls">0 pearls</strong>
+      </div>
+      <p class="unlock-copy">Earn pearls from score, kills, contracts, and Apex wins. Unlocks remain available in later runs.</p>
+      <div id="unlock-grid" class="unlock-grid"></div>
+    </section>
+
+    <div class="control-reference">
+      <h3>Controls</h3>
+      <div><kbd>Mouse</kbd><span>Steer toward cursor</span></div>
+      <div><kbd>Space</kbd><span>Split toward cursor</span></div>
+      <div><kbd>Shift</kbd><span>Abyssal surge</span></div>
+      <div><kbd>W</kbd><span>Eject biomass</span></div>
+      <div><kbd>Esc</kbd><span>Pause or return</span></div>
+      <div><kbd>M</kbd><span>Toggle music</span></div>
+      <div><kbd>R</kbd><span>Restart current run</span></div>
+    </div>
+  </section>
+
+  <section id="end-screen" class="panel modal end-panel" aria-live="polite">
+    <p id="end-kicker" class="eyebrow">The bloom consumed you</p>
+    <h2 id="end-title">Organism lost</h2>
+    <p id="end-summary"></p>
+    <div id="end-rewards" class="end-rewards"></div>
+    <button id="restart-button" class="primary">Restart</button>
+    <button id="end-title-button" class="secondary">Return to title</button>
+  </section>
+
+  <aside id="hud" class="hud hidden">
+    <button id="hud-settings-button" class="hud-settings" aria-label="Pause and open settings"><img src="assets/ui/settings.png" alt="" /></button>
+    <div class="hud-row"><span>Mass</span><strong id="mass-value">0</strong></div>
+    <div class="hud-row"><span>Rank</span><strong id="rank-value">1 / 1</strong></div>
+    <div class="hud-row"><span>Evolutions</span><strong id="mutation-value">0</strong></div>
+    <div class="hud-row"><span>Score</span><strong id="score-value">0</strong></div>
+    <div class="hud-row"><span>Run</span><strong id="time-value">0:00</strong></div>
+    <div class="hud-row"><span>Audio</span><strong id="music-value">On</strong></div>
+  </aside>
+
+  <aside id="leaderboard" class="leaderboard hidden">
+    <h2>Largest organisms</h2>
+    <ol id="leaderboard-list"></ol>
+  </aside>
+
+  <aside id="objective-panel" class="objective-panel hidden" aria-live="polite">
+    <span id="objective-kicker">Current hunt</span>
+    <strong id="objective-title">Reach Apex form</strong>
+    <small id="objective-detail">0 / 1,500 mass</small>
+    <div class="objective-track"><i id="objective-progress"></i></div>
+  </aside>
+
+  <aside id="combo-panel" class="combo-panel hidden" aria-live="polite">
+    <strong id="combo-value">2×</strong>
+    <span>Hunt chain</span>
+    <div class="combo-track"><i id="combo-progress"></i></div>
+  </aside>
+
+  <aside id="challenge-panel" class="challenge-panel hidden" aria-live="polite">
+    <span>Challenge contract</span>
+    <strong id="challenge-title">No contract</strong>
+    <small id="challenge-detail">No additional objective</small>
+    <div class="challenge-track"><i id="challenge-progress"></i></div>
+  </aside>
+
+  <aside id="ability-panel" class="ability-panel hidden">
+    <kbd>Shift</kbd>
+    <div><strong>Abyssal Surge</strong><span id="surge-state">Ready</span></div>
+    <div class="ability-track"><i id="surge-progress"></i></div>
+  </aside>
+
+  <div id="apex-banner" class="apex-banner" aria-live="polite">
+    <span id="apex-banner-kicker">Apex hunt</span>
+    <strong id="apex-banner-title">The deep answers</strong>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="src/game.js"></script>
+</body>
+</html>
